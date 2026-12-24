@@ -33,7 +33,7 @@ That writes `demo/profile_evaluation.json`. Network calls: 0.
 API:
 
 ```bash
-exploration/.venv/bin/uvicorn exploration.backend.main:app --reload
+PYTHONPATH=.:focus exploration/.venv/bin/uvicorn exploration.backend.main:app --reload
 ```
 
 `POST /api/exploration/fixtures/story-c` runs the synthetic three-article corpus.
@@ -49,11 +49,11 @@ That writes `demo/evaluation.json` from the run that just finished. Counts in th
 ## Tests
 
 ```bash
-exploration/.venv/bin/pytest exploration/tests/test_exploration.py
+PYTHONPATH=. exploration/.venv/bin/python -m pytest -m "not integration"
 exploration/.venv/bin/pytest exploration/tests/test_telem_live.py -m integration
 ```
 
-The integration test skips when `TELEM_API_KEY` is missing.
+The first command runs every offline backend test, including Focus. The integration test calls a paid service and skips when `TELEM_API_KEY` is missing.
 
 ## Caps
 

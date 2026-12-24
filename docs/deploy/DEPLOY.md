@@ -55,7 +55,7 @@ SEARCHHAX_ALLOW_BILLABLE=true docker compose up -d
 
 The backend still enforces each investigation's stored budget: at most 2 searches, 5 fetched
 URLs and 10 LLM calls per investigation. It runs one step per investigation at a time, and
-every write requires an idempotency key.
+the UI sends an idempotency key with every write, so a retry does not act twice.
 
 ## 3. Access control
 
