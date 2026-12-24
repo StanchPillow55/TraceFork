@@ -124,6 +124,9 @@ export function Interior(props: InteriorProps) {
     return () => ro.disconnect();
   }, []);
 
+  // A pending flash must not fire after the canvas is gone.
+  useEffect(() => () => window.clearTimeout(instantTimer.current), []);
+
   const flashInstant = () => {
     setInstant(true);
     window.clearTimeout(instantTimer.current);
