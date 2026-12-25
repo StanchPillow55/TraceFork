@@ -136,3 +136,31 @@ def test_a_later_correction_replaces_the_earlier_one(tmp_path):
     mine = [n for n in after["nodes"] if n["basis"] == "user_confirmation" and n["label"] == label]
     assert [n["epistemic_state"] for n in mine] == ["uncertain"]
     assert any("superseded" in note for note in after["notes"])
+
+
+def test_answer_with_the_same_key_calls_the_model_once(tmp_path, monkeypatch):
+    import exploration.backend.answer as answer_module
+
+    calls = []
+
+    class FakeModel:
+        configured = True
+        model = "test-model"
+
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def complete_text(self, system, user):
+            calls.append(user)
+            return "The announcement names one round [S1].", {"total_tokens": 1}
+
+    monkeypatch.setattr(answer_module, "OpenAICompatibleClient", FakeModel)
+    client, export = _client(tmp_path)
+    url = f"/api/exploration/investigations/{export.investigation.id}/answer"
+    first = client.post(url, headers={"Idempotency-Key": "a-1"})
+    second = client.post(url, headers={"Idempotency-Key": "a-1"})
+    assert first.status_code == second.status_code == 200
+    assert first.json()["answer"]["markdown"] == second.json()["answer"]["markdown"]
+    assert len(calls) == 1
+    client.post(url, headers={"Idempotency-Key": "a-2"})
+    assert len(calls) == 2

@@ -56,3 +56,53 @@ describe("Fork & Investigate with billing enabled", () => {
     expect(screen.getByTestId("branch-created").textContent).toMatch(/research step run/);
   });
 });
+
+describe("Cited summary with billing enabled", () => {
+  const openFindings = async () => {
+    render(<PersistedWorkspace render3D={() => <div />} />);
+    fireEvent.click(await screen.findByRole("button", { name: /Findings/ }));
+    return (await screen.findByRole("button", { name: /Generate cited summary/ })) as HTMLButtonElement;
+  };
+  const stubBackend = () => {
+    let answered = false;
+    const keys: (string | null)[] = [];
+    const withAnswer = () => ({
+      ...(raw(MAIN, "export") as object),
+      answer: { investigation_id: MAIN, question: "Q?", markdown: "One round is recorded [S1].", citations: [{ marker: "S1", title: "Source", url: "https://news.example/a", quote: "one round" }], model: "test-model", blocked: false },
+    });
+    vi.stubGlobal(
+      "fetch",
+      fixtureFetch([], {
+        handle: (url, init) => {
+          if (init?.method === "POST" && url.endsWith("/answer")) {
+            answered = true;
+            keys.push(new Headers(init.headers).get("Idempotency-Key"));
+            return new Response(JSON.stringify(withAnswer()), { status: 200 });
+          }
+          if (answered && url.endsWith(`/investigations/${MAIN}`)) return new Response(JSON.stringify(withAnswer()), { status: 200 });
+          return undefined;
+        },
+      }),
+    );
+    return keys;
+  };
+
+  it("does nothing when the confirmation is declined", async () => {
+    const keys = stubBackend();
+    vi.stubGlobal("confirm", () => false);
+    fireEvent.click(await openFindings());
+    expect(keys).toHaveLength(0);
+  });
+
+  it("makes one keyed request after confirmation and shows the stored summary", async () => {
+    const keys = stubBackend();
+    const confirm = vi.fn(() => true);
+    vi.stubGlobal("confirm", confirm);
+    fireEvent.click(await openFindings());
+    expect((await screen.findByTestId("findings-answer")).textContent).toContain("One round is recorded [S1].");
+    expect(confirm.mock.calls[0]).toEqual([expect.stringMatching(/BILLABLE LLM call/)]);
+    expect(keys).toHaveLength(1);
+    expect(keys[0]).toBeTruthy();
+    expect(screen.queryByTestId("findings-summarize")).toBeNull();
+  });
+});

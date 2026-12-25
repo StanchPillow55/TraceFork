@@ -48,6 +48,7 @@ export function PersistedWorkspace({ render3D, onRecentChange }: { render3D: (a:
     return () => window.clearInterval(timer);
   }, [researching, refresh]);
   const [branchError, setBranchError] = useState<string | null>(null);
+  const [summaryError, setSummaryError] = useState<string | null>(null);
   const [created, setCreated] = useState<{ childId: string; checkpoint: string; mode: "saved" | "investigate" } | null>(null);
   const [views, setViews] = useState<Record<string, ViewState>>({});
   const [screen, setScreen] = useState<"interior" | "compare" | "space" | "constellation" | "findings" | "lineage" | "knowledge">("interior");
@@ -298,6 +299,28 @@ export function PersistedWorkspace({ render3D, onRecentChange }: { render3D: (a:
     }
   };
 
+  const composeSummary = async () => {
+    if (pendingRef.current || !allowInvestigate) return;
+    const ok = window.confirm(
+      `Write a cited summary of investigation ${ready.id}?\n\nIt makes one BILLABLE LLM call, counted against the investigation's stored budget. It searches nothing and adds no evidence.`,
+    );
+    if (!ok) return;
+    pendingRef.current = true;
+    setBranchPending(true);
+    setSummaryError(null);
+    try {
+      await explorationClient.composeAnswer(ready.id, { confirmedBillable: true }, keyFor(`answer:${ready.id}`, {}));
+      settleKey();
+      refresh();
+    } catch (err) {
+      settleKey(err);
+      setSummaryError(err instanceof ApiError ? `${err.message}${err.status ? ` (HTTP ${err.status})` : ""}` : (err as Error).message);
+    } finally {
+      pendingRef.current = false;
+      setBranchPending(false);
+    }
+  };
+
   if (trace.events.length === 0)
     return (
       <EmptyInvestigation
@@ -336,6 +359,7 @@ export function PersistedWorkspace({ render3D, onRecentChange }: { render3D: (a:
     return (
       <Findings
         exp={ready.data.source}
+        summary={{ run: () => void composeSummary(), pending: branching.pending, error: summaryError, disabledReason: branching.investigateDisabledReason }}
         onBack={() => setScreen("interior")}
         onShowInTrace={(nodeId) => {
           const { expand, round } = revealPath(trace, nodeId);

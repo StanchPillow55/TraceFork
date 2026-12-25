@@ -35,8 +35,9 @@ export class ApiError extends Error {
 type FetchLike = typeof fetch;
 
 /**
- * Typed, validated, read-only client for the FastAPI exploration service.
- * Reads are GET. The only writes are createBranch (local) and the gated, billable resumeBranch.
+ * Typed, validated client for the FastAPI exploration service.
+ * Reads are GET. Local writes: questions, branches, knowledge assertions. Gated, billable writes:
+ * stepInvestigation, resumeBranch and composeAnswer.
  */
 export class ExplorationClient {
   constructor(private fetchImpl: FetchLike = (...a) => fetch(...a)) {}
@@ -149,6 +150,14 @@ export class ExplorationClient {
       return Promise.reject(new ApiError("http", "Billable research is disabled in this build (VITE_ALLOW_BILLABLE_RESEARCH is not true)."));
     }
     return this.request("POST", `/investigations/${encodeURIComponent(id)}/step`, ExplorationExport, {}, undefined, 300_000, idempotencyKey);
+  }
+
+  /** Writes a cited summary of the recorded evidence. BILLABLE (one LLM call); same gate as resumeBranch. */
+  composeAnswer(id: string, confirmation: { confirmedBillable: true }, idempotencyKey?: string): Promise<ExplorationExportT> {
+    if (!API_CONFIG.allowBillableResearch || confirmation?.confirmedBillable !== true) {
+      return Promise.reject(new ApiError("http", "Billable research is disabled in this build (VITE_ALLOW_BILLABLE_RESEARCH is not true)."));
+    }
+    return this.request("POST", `/investigations/${encodeURIComponent(id)}/answer`, ExplorationExport, {}, undefined, 300_000, idempotencyKey);
   }
 
   /**

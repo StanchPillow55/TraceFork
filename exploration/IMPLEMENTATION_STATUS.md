@@ -1,4 +1,6 @@
-# Implementation status
+# Implementation notes, 14 November 2026
+
+A record of the hackathon build: its runs, benchmarks and reasons. Test counts and interfaces have changed since. Current status is in [the milestone tracker](../docs/roadmap/MILESTONES.md).
 
 Milestone: live Story A plus offline Story C, after the grounded-quote fix.
 
@@ -56,7 +58,7 @@ Story C supported `$400 million` rows, including Harbor, use an exact quotation 
 
 Story A `inv_8e46a18764e64eb0` remains the precomputed demonstration in `demo/evaluation.json`. Its six supported rows are two claims, `invested_in` CoreWeave and `invested_amount` $2 billion, each stored on three pages. Those edges come from the disclosed sentence, not from a model.
 
-`POST http://127.0.0.1:8000/api/convergence/evaluate` still fails with `RemoteProtocolError` in about 8 ms. The tested handoff is the JSON body the focus bridge returns, which is what that route would serve.
+At the time, `POST /api/convergence/evaluate` failed with `RemoteProtocolError`. The API now serves that route, and research steps call the focus controller in the same process.
 
 ## QA
 
@@ -66,15 +68,13 @@ A controller action that repeats a query already in search history is not search
 
 ## Known limitations
 
-- Nothing is listening on port 8000, so a live POST still falls back. The Story C sample above used the in-process focus bridge instead. Story A in `demo/evaluation.json` is still the earlier fallback run.
+- Story A in `demo/evaluation.json` is the earlier run that used the fallback controller.
 - Local schema extraction does not add its own grounded quotes inside the 12 second client timeout. Those calls are not sent. Supported Story A edges are the exact sentence above.
 - The same sentence is stored once per source page, so 6 supported rows are 2 facts on 3 pages.
-- No React UI. The CLI and HTTP API are the exploration surface.
 
 ## Still open
 
 - A local or hosted model that returns exact quotes before the client timeout without inventing supported claims.
-- A live response from `POST /api/convergence/evaluate`.
 - Human step: keep `TELEM_API_KEY`, `TAVILY_API_KEY`, and `LLM_*` in the gitignored `.env`. Do not commit it.
 
 ## Credentials

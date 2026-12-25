@@ -15,7 +15,15 @@ const STATUS: Record<ClaimStatusT, { label: string; tone: string; blurb: string 
  * prose not taken from a record is the fixed explanatory copy. A stored cited answer is shown
  * separately and labelled as a synthesis.
  */
-export function Findings({ exp, onBack, onShowInTrace }: { exp: ExplorationExportT; onBack: () => void; onShowInTrace: (recordId: string) => void }) {
+export interface SummaryAction {
+  run: () => void;
+  pending: boolean;
+  error: string | null;
+  /** Set when billable research is off in this build; the button is then disabled. */
+  disabledReason?: string;
+}
+
+export function Findings({ exp, summary, onBack, onShowInTrace }: { exp: ExplorationExportT; summary?: SummaryAction; onBack: () => void; onShowInTrace: (recordId: string) => void }) {
   const model = useMemo(() => buildFindings(exp), [exp]);
   const [filter, setFilter] = useState<ClaimStatusT | "all">("all");
   const shown = model.findings.filter((f) => filter === "all" || f.status === filter);
@@ -77,6 +85,21 @@ export function Findings({ exp, onBack, onShowInTrace }: { exp: ExplorationExpor
                   </li>
                 ))}
               </ol>
+            )}
+          </section>
+        )}
+        {summary && (!model.answer || model.answer.blocked) && model.findings.length > 0 && (
+          <section className="fx-answer" data-testid="findings-summarize">
+            {!model.answer && <h2>Cited summary</h2>}
+            <p className="fx-note">No summary is stored. Writing one makes one LLM call over the recorded evidence; it searches nothing and verifies nothing new.</p>
+            <button className="outline-button" onClick={summary.run} disabled={summary.pending || !!summary.disabledReason} title={summary.disabledReason}>
+              {summary.pending ? "Writing summary…" : "Generate cited summary (billable)"}
+            </button>
+            {summary.disabledReason && <p className="fx-note">{summary.disabledReason}</p>}
+            {summary.error && (
+              <p className="fx-note" role="alert">
+                {summary.error}
+              </p>
             )}
           </section>
         )}

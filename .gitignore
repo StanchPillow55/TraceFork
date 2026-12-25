@@ -2,6 +2,11 @@
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+private_keys.json
+credentials.json
+service-account.json
 
 # Python
 __pycache__/

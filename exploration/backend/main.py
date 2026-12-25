@@ -229,13 +229,26 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         return app.state.orchestrator.run_story_c()
 
     @app.post("/api/exploration/investigations/{investigation_id}/answer", response_model=ExplorationExport)
-    def answer_investigation(investigation_id: str) -> ExplorationExport:
+    def answer_investigation(
+        investigation_id: str,
+        idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> ExplorationExport:
         """Synthesize a cited answer from the investigation's grounded evidence.
 
         This explains evidence already verified. It adds no facts and does not
-        re-verify. Makes one answer-model call.
+        re-verify. Makes one answer-model call; a repeated Idempotency-Key
+        returns the stored result instead of calling the model again.
         """
         require_billable()
+        _load(app, investigation_id)
+
+        def run():
+            with single_flight(investigation_id):
+                return _compose_and_store_answer(investigation_id)
+
+        return idempotent(idempotency_key, f"answer:{investigation_id}", {}, ExplorationExport, run)
+
+    def _compose_and_store_answer(investigation_id: str) -> ExplorationExport:
         from exploration.backend.answer import compose_answer
 
         from exploration.backend.budget import BudgetGuard
