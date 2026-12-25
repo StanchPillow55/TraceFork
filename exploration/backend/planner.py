@@ -21,6 +21,12 @@ from exploration.backend.attention import clamp01
 from exploration.backend.ids import stable_id
 
 
+_STORY_A_NORMALIZED = (
+    "how do nvidia's investments, gpu infrastructure customers, and ai capacity expansion "
+    "reinforce one another?"
+)
+
+
 def initial_search_query(question: str) -> str:
     """Retrieval formulation. The stored investigation question is not changed.
 
@@ -29,13 +35,19 @@ def initial_search_query(question: str) -> str:
     relationship the investigation is trying to ground.
     """
     text = question.strip()
-    lowered = text.lower()
-    if "nvidia" in lowered and "investment" in lowered and "capacity" in lowered:
+    # Only the Story A question itself is rewritten. Another question that merely
+    # mentions NVIDIA, investment and capacity is searched as asked.
+    if " ".join(text.lower().split()) == _STORY_A_NORMALIZED:
         return "NVIDIA CoreWeave investment AI factories capacity 2026"
     if len(text) <= 180:
         return text
-    sentence = re.split(r"[.?\n]", text, maxsplit=1)[0].strip()
-    return sentence[:180]
+    # A long prompt often opens with a preamble; the sentence that asks the
+    # question (ends with "?") is the one to search. Otherwise use the first
+    # sentence that has text.
+    sentences = [part.strip() for part in re.findall(r"[^.?!\n]+[.?!]?", text) if part.strip(" .?!")]
+    asked = [part for part in sentences if part.endswith("?")]
+    chosen = asked[-1] if asked else (sentences[0] if sentences else "")
+    return chosen.rstrip(" .")[:180].strip()
 
 
 def generate_actions(
@@ -139,3 +151,73 @@ def _query_for(question: UnresolvedQuestion) -> str:
 
 def _material_gap(questions: list[UnresolvedQuestion]) -> bool:
     return any(question.missing_evidence >= 0.5 for question in questions)
+
+
+# --------------------------------------------------------------------------- branch planning
+#
+# A branch keeps the root research question. Its objective is a separate, optional
+# instruction. A vague objective ("Is this true?") is never sent to retrieval on its own:
+# it is resolved against the claims the user attached, or refused.
+
+_DEICTIC_WORDS = {
+    "a", "an", "the", "is", "are", "was", "were", "be", "it", "this", "that", "these", "those",
+    "true", "false", "correct", "right", "accurate", "real", "really", "actually", "valid",
+    "verify", "check", "confirm", "test", "prove", "challenge", "investigate", "look", "into",
+    "please", "can", "could", "you", "we", "does", "do", "did", "what", "why", "how", "about",
+    "so", "just", "still", "claim", "claims", "fact", "facts", "source", "sources", "evidence",
+    "more", "again", "further", "and", "or", "of", "for", "on", "in", "to", "if", "whether",
+}
+
+MAX_BRANCH_QUERY_CHARS = 240
+
+
+def _content_words(text: str) -> list[str]:
+    words = re.findall(r"[A-Za-z0-9$%][A-Za-z0-9$%.,'’-]*", text.lower())
+    return [w.strip(".,'’-") for w in words if w.strip(".,'’-") not in _DEICTIC_WORDS and len(w.strip(".,'’-")) > 1]
+
+
+def is_grounded_objective(objective: str) -> bool:
+    """True when the objective names something to search for on its own.
+
+    "Is this true?", "verify this", "" and whitespace are not grounded: they only make
+    sense relative to a selected claim, so retrieval must not receive them alone.
+    """
+    return len(_content_words(objective or "")) >= 2
+
+
+def branch_query(
+    *,
+    root_question: str,
+    objective: str,
+    attached_claims: list[dict],
+    intervention_type: str,
+) -> tuple[str | None, dict]:
+    """Retrieval query for the first search of a branch, plus what it was planned from.
+
+    Returns (None, planned_from) when there is nothing grounded to search for. The root
+    question is never replaced; it is only used as a last resort for ``continue``.
+    """
+    objective = (objective or "").strip()
+    claims = [c for c in attached_claims if isinstance(c, dict) and (c.get("text") or "").strip()]
+    planned_from = {
+        "claim_ids": [c.get("id") for c in claims],
+        "objective": objective,
+        "objective_grounded": is_grounded_objective(objective),
+        "intervention_type": intervention_type,
+    }
+    if claims:
+        claim_text = " ".join(c["text"].strip() for c in claims[:2])
+        if intervention_type == "challenge_evidence":
+            query = f"independent evidence for or against: {claim_text}"
+        else:
+            query = claim_text
+        if planned_from["objective_grounded"]:
+            extra = [w for w in _content_words(objective) if w not in claim_text.lower()]
+            if extra:
+                query = f"{query} {' '.join(extra)}"
+        return query[:MAX_BRANCH_QUERY_CHARS].strip(), planned_from
+    if planned_from["objective_grounded"]:
+        return objective[:MAX_BRANCH_QUERY_CHARS].strip(), planned_from
+    if intervention_type == "continue":
+        return initial_search_query(root_question), planned_from
+    return None, planned_from

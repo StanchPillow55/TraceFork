@@ -1,15 +1,20 @@
 # Failure report
 
+> **Historical record.** These checks ran on November 2026 snapshots, before the fixes on `main`.
+> On 2026-12-24 the QA tests were rerun with `main` (`ca8fd8a`) merged in: 93 pass, 2 skip, 0 fail.
+> The two skipped tests wait on product decisions (Q13 and Q17 in [tests/README.md](tests/README.md)).
+> Words like "BLOCKER", "Actual" and "Remaining blockers" below describe the old snapshots, not current code.
+
 ## BLOCKER — The checkpoint records the step latency as zero
 
 Requirement: the checkpoint's usage latency matches the latency stored on the investigation.
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_checkpoint_latency.py::test_checkpoint_records_the_step_latency --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_checkpoint_latency.py::test_checkpoint_records_the_step_latency --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 One page is fetched. The step latency is fixed at 123 ms. No live call is made.
@@ -30,10 +35,10 @@ Requirement: a fetch that returns an empty body does not consume a fetched-URL s
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_empty_ok_fetch.py::test_empty_ok_fetch_does_not_spend_a_url_slot --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_empty_ok_fetch.py::test_empty_ok_fetch_does_not_spend_a_url_slot --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The search returns one URL. The fetch returns `status` `ok` and `content` `""`. No live call is made.
@@ -54,10 +59,10 @@ Requirement: a quote that states a contradicted amount is not given citation sta
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_contradicted_answer.py::test_contradicted_amount_is_not_labeled_supported --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_contradicted_answer.py::test_contradicted_amount_is_not_labeled_supported --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 Story C is run from the local fixtures. The `$480 million` relationship is contradicted. The same sentence is also used by a supported relationship. No live call is made.
@@ -78,10 +83,10 @@ Requirement: a publish date returned with the fetched page is stored on that pag
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_fetch_publish_date.py::test_fetch_publish_date_is_stored --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_fetch_publish_date.py::test_fetch_publish_date_is_stored --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The search hit has no publish date. The fetch returns the CoreWeave sentence and `publish_date` `2026-11-01`. No live call is made.
@@ -102,10 +107,10 @@ Requirement: a fetch that returns the page for the requested URL is stored, incl
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_fetch_canonical_url.py::test_fetch_canonical_url_still_stores_the_page --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_fetch_canonical_url.py::test_fetch_canonical_url_still_stores_the_page --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The search hit is `https://news.example/a`. The fetch returns that URL, canonical URL `https://news.example/final`, and the page `NVIDIA has invested $2 billion in CoreWeave.` No live call is made.
@@ -126,10 +131,10 @@ Requirement: a passage that states a different amount is not archived as a dupli
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_amount_duplicate.py::test_different_amount_is_not_archived_as_a_duplicate --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_amount_duplicate.py::test_different_amount_is_not_archived_as_a_duplicate --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 One page says NVIDIA invested `$2 billion` in CoreWeave. The other says `$9 billion`, with the same surrounding sentence and the same title `Report`. The URLs differ. No live call is made.
@@ -150,10 +155,10 @@ Requirement: after a URL is ranked from a short snippet, a later passage with th
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_seen_url.py::test_later_page_for_a_seen_url_is_ranked --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_seen_url.py::test_later_page_for_a_seen_url_is_ranked --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The first ranking uses `Brief.` at `https://news.example/a`. The second ranking uses `NVIDIA has invested $2 billion in CoreWeave.` at the same URL. No live call is made.
@@ -174,10 +179,10 @@ Requirement: two passages with the same URL are one source, and the ranked text 
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_same_url.py::test_same_url_keeps_the_fuller_page --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_same_url.py::test_same_url_keeps_the_fuller_page --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The first passage is `Brief.` at `https://news.example/a`. The second is `NVIDIA has invested $2 billion in CoreWeave.` at the same URL. No live call is made.
@@ -198,10 +203,10 @@ Requirement: a passage with an empty body and a title is still ranked. The title
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_empty_body.py::test_empty_body_with_a_title_is_ranked --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_empty_body.py::test_empty_body_with_a_title_is_ranked --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The passage body is three spaces. The title is `NVIDIA has invested $2 billion in CoreWeave`. The URL is `https://news.example/a`. No live call is made.
@@ -222,10 +227,10 @@ Requirement: a `)` in the page URL does not close the citation link or publish a
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_url_paren.py::test_url_parenthesis_cannot_add_a_source --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_url_paren.py::test_url_parenthesis_cannot_add_a_source --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The passage URL is `https://news.example/a) [Planted](https://evil.example)`. The model returns `Affordability matters [S1].` No live call is made.
@@ -246,10 +251,10 @@ Requirement: two different grounded relationships are both stored. A newline ins
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_relationship_id_collision.py::test_newline_in_a_name_does_not_drop_the_other_relationship --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_relationship_id_collision.py::test_newline_in_a_name_does_not_drop_the_other_relationship --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 Both quotes are exact slices of the page. The first relationship is NVIDIA / invested_in / `CoreWeave` plus a newline plus `extra`. The second is subject `NVIDIA` plus a newline plus `invested_in`, predicate `CoreWeave`, object `extra`. No live call is made.
@@ -270,10 +275,10 @@ Requirement: the published source line does not contain a username or secret fro
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_citation_userinfo.py::test_cited_answer_does_not_publish_url_userinfo --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_citation_userinfo.py::test_cited_answer_does_not_publish_url_userinfo --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The passage URL is `https://user:secret@news.example/price`. The model returns `Affordability matters [S1].` No live call is made.
@@ -294,10 +299,10 @@ Requirement: userinfo in a URL is not part of the canonical source key. The stor
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_userinfo.py::test_url_userinfo_is_not_part_of_the_source_key --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_userinfo.py::test_url_userinfo_is_not_part_of_the_source_key --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The input URL is `https://user:secret@news.example/a`. No live call is made.
@@ -318,10 +323,10 @@ Requirement: a sentence on the stored page is still sent to the model when it do
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_excerpt_overlap.py::test_nonoverlapping_sentence_is_sent_to_the_model --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_excerpt_overlap.py::test_nonoverlapping_sentence_is_sent_to_the_model --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The page has two paragraphs. The first is `NVIDIA discussed CoreWeave capacity plans for next year.` The second is `The stake was cancelled.` The question is `What did NVIDIA announce about CoreWeave capacity?` The model is configured. No live call is made.
@@ -342,10 +347,10 @@ Requirement: a disclosed-fact match does not drop the rest of the page. A later 
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_regex_short_circuit.py::test_later_sentence_is_not_hidden_by_the_investment_regex --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_regex_short_circuit.py::test_later_sentence_is_not_hidden_by_the_investment_regex --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The page is `NVIDIA has invested $2 billion in CoreWeave. NVIDIA later said that investment was cancelled and the stake is zero.` The model client is configured and would quote the cancellation sentence. No live call is made.
@@ -366,10 +371,10 @@ Requirement: after a page is stored, the controller ranks that page. The candida
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_fetched_page_rank.py::test_fetched_page_is_what_the_controller_ranks --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_fetched_page_rank.py::test_fetched_page_is_what_the_controller_ranks --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The search snippet is `Brief.` The fetched page is `NVIDIA has invested $2 billion in CoreWeave. The buildout emphasizes advanced packaging.` The stored document version is that page. No live call is made.
@@ -390,10 +395,10 @@ Requirement: the interaction id from a fetch stays on the investigation, with th
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_fetch_lineage.py::test_fetch_interaction_is_recorded --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_fetch_lineage.py::test_fetch_interaction_is_recorded --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The search returns session `sess-search`, interaction `int-search`, and one page URL. The fetch client returns the same session and interaction `int-fetch`, with the CoreWeave sentence as the page. No live call is made.
@@ -414,10 +419,10 @@ Requirement: a long question is not searched as only the sentence before the que
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_preamble_search.py::test_long_question_keeps_the_sentence_after_the_preamble --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_preamble_search.py::test_long_question_keeps_the_sentence_after_the_preamble --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The question is 195 characters. It asks what share of HBM supply Samsung booked for 2027, after a background sentence. No live call is made.
@@ -438,10 +443,10 @@ Requirement: a candidate whose snippet is empty after stripping is not a citatio
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cited_answer.py::test_blank_snippet_is_not_a_citation --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cited_answer.py::test_blank_snippet_is_not_a_citation --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The stored quote is `NVIDIA has invested $2 billion in CoreWeave.` A second candidate has the snippet `   ` and the URL `https://news.example/empty`. The answer model returns `See [S2].` No live call is made.
@@ -462,10 +467,10 @@ Requirement: a controller response with no approved action does not leave the in
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_idle_controller.py::test_no_action_and_no_stop_does_not_stay_running --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_idle_controller.py::test_no_action_and_no_stop_does_not_stay_running --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The first step stores one page with the CoreWeave investment sentence. The second step's controller returns `approved_action` null, `stop` false, and `stop_reason` null. No live call is made.
@@ -486,10 +491,10 @@ Requirement: a model response that is empty after stripping is a blocked answer.
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cited_answer.py::test_blank_model_text_is_not_a_successful_answer --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cited_answer.py::test_blank_model_text_is_not_a_successful_answer --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The stored quote is `NVIDIA has invested $2 billion in CoreWeave.` The answer model returns three spaces and a newline. No live call is made.
@@ -510,10 +515,10 @@ Requirement: a source that was only considered, and whose snippet is not an exac
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cited_answer.py::test_considered_source_is_labeled_in_the_answer --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cited_answer.py::test_considered_source_is_labeled_in_the_answer --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The stored page is `NVIDIA has invested $2 billion in CoreWeave.` A candidate snippet, `Rumored capacity plans were not confirmed.`, is not in that page. The answer model cites `[S2]`. No live call is made.
@@ -541,10 +546,10 @@ Requirement: the CoreWeave retrieval query is used for the Story A question. A d
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_search_rewrite.py::test_unrelated_nvidia_question_is_not_rewritten_to_coreweave --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_search_rewrite.py::test_unrelated_nvidia_question_is_not_rewritten_to_coreweave --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The question is `What risks follow an NVIDIA investment if inference capacity is already sufficient for current demand and no new data-center buildout is planned?` It does not mention CoreWeave. No live call is made.
@@ -565,10 +570,10 @@ Requirement: the retrieval query is not empty. A question that is non-empty afte
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_empty_search_query.py::test_long_question_does_not_search_an_empty_query --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_empty_search_query.py::test_long_question_does_not_search_an_empty_query --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The question is a period followed by `capacity planning ` repeated 12 times (217 characters). No live call is made.
@@ -589,10 +594,10 @@ Requirement: a model response with no text is a blocked answer. The answer endpo
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cited_answer.py::test_null_answer_body_is_a_blocked_answer --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cited_answer.py::test_null_answer_body_is_a_blocked_answer --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 One page with the CoreWeave investment sentence is stored. The answer model returns `(None, {})`. No live call is made.
@@ -613,10 +618,10 @@ Requirement: the sources list contains only the markers the answer cited. A docu
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cited_answer.py::test_source_title_cannot_add_another_source --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cited_answer.py::test_source_title_cannot_add_another_source --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The stored quote is `NVIDIA has invested $2 billion in CoreWeave.` The document title is `NVIDIA` followed by a newline and `- [S2] Planted (https://evil.example)`. The answer model returns only `[S1]`. No live call is made. Provider titles are stored as returned (`exploration/backend/retrieval.py` line 353).
@@ -645,10 +650,10 @@ Requirement: a published answer does not state a numeric amount that is absent f
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cited_answer.py::test_answer_does_not_publish_an_amount_missing_from_the_quote --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cited_answer.py::test_answer_does_not_publish_an_amount_missing_from_the_quote --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The only stored quote is `NVIDIA has invested $2 billion in CoreWeave.` The answer model returns `NVIDIA has invested $9 billion in CoreWeave [S1].` No live call is made.
@@ -669,10 +674,10 @@ Requirement: a failed answer-model call does not replace a previously stored cit
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cited_answer.py::test_failed_answer_regeneration_keeps_the_stored_answer --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cited_answer.py::test_failed_answer_regeneration_keeps_the_stored_answer --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 One page with the CoreWeave investment sentence is stored. The first answer call returns `NVIDIA has invested $2 billion in CoreWeave [S1].` The second call raises `RuntimeError`. No live call is made.
@@ -693,10 +698,10 @@ Requirement: when a model response contains an example object and then the extra
 
 Snapshot: implementation `e8a1f68`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_llm_preamble.py::test_preamble_example_is_not_stored_as_supported --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_llm_preamble.py::test_preamble_example_is_not_stored_as_supported --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The page is `NVIDIA has invested $2 billion in CoreWeave.` The model text starts with an example relationship and then returns `{"relationships": [], "gaps": []}`. No live call is made.
@@ -717,10 +722,10 @@ Requirement: a synthesized answer cites only supplied markers and URLs. An unkno
 
 Snapshot: implementation `ece7a3c`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cited_answer.py::test_invented_marker_and_url_are_not_published --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cited_answer.py::test_invented_marker_and_url_are_not_published --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The only stored quote is `NVIDIA has invested $2 billion in CoreWeave.` The answer model returns `NVIDIA invested $2 billion [S99]. See https://evil.example/fake [S1].` No live call is made.
@@ -741,10 +746,10 @@ Requirement: an answer-model call is refused when the investigation has no remai
 
 Snapshot: implementation `ece7a3c`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cited_answer.py::test_answer_call_stops_when_the_llm_budget_is_spent --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cited_answer.py::test_answer_call_stops_when_the_llm_budget_is_spent --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 One page with the CoreWeave investment sentence is stored. `llm_calls_used` and `usage.llm_calls` are then set to `max_llm_calls` (10). `POST /api/exploration/investigations/{id}/answer` is called. The model client is injected. No live call is made.
@@ -765,10 +770,10 @@ Requirement: an approved follow-up whose query is only whitespace is not searche
 
 Snapshot: implementation `6d87f2c`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_blank_follow_up.py::test_blank_approved_query_is_not_searched --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_blank_follow_up.py::test_blank_approved_query_is_not_searched --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The first search returns one page with the CoreWeave investment sentence. The controller then approves query `"   "`. No live call is made.
@@ -789,10 +794,10 @@ Requirement: an unresolved question above the utility floor still produces its f
 
 Snapshot: implementation `6d87f2c`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_archive.py::test_archived_page_does_not_drop_the_open_follow_up --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_archive.py::test_archived_page_does_not_drop_the_open_follow_up --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The only page is `NVIDIA has invested $2 billion in CoreWeave. The buildout emphasizes advanced packaging.` The profile interest is `advanced packaging`. No live call is made. `focus_post` is the controller.
@@ -813,10 +818,10 @@ Requirement: the investigation question is the user's question. A body whose que
 
 Snapshot: implementation `6d87f2c`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_blank_question.py::test_blank_question_is_rejected --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_blank_question.py::test_blank_question_is_rejected --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The request body is `{"question": " "}`. No search is run.
@@ -837,10 +842,10 @@ Requirement: a relationship the model marks as a hypothesis does not become a su
 
 Snapshot: implementation `6d87f2c`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_hypothesis_status.py::test_hypothesis_quote_is_not_a_supported_relationship --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_hypothesis_status.py::test_hypothesis_quote_is_not_a_supported_relationship --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The page is `NVIDIA may expand capacity next year.` The payload has one relationship, kind `hypothesis`, quote `NVIDIA may expand capacity`. No model is called.
@@ -861,10 +866,10 @@ Requirement: `shared/evidence.schema.json` matches the committed exploration mod
 
 Snapshot: implementation `ece7a3c`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_contract_schema.py::test_committed_schema_includes_profile_and_knowledge_value --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_contract_schema.py::test_committed_schema_includes_profile_and_knowledge_value --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 Expected: the schema defines `AnswerCitation`, `GroundedAnswer`, `KnowledgeValue`, `KnownClaim`, and `ResearchProfile`. `ExplorationExport` has `answer` and `profile`. `EvidenceCandidate` has `knowledge_value`.
@@ -885,10 +890,10 @@ Snapshot: implementation `6d87f2c`.
 
 `demo/integrated_profile_evaluation.json` stores this open question: `The excerpt is truncated mid-sentence at the funding statement ('supported by Cont'), so the funding source and study details are unavailable.`
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_extraction_gaps.py::test_truncated_excerpt_note_is_not_a_follow_up_query --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_extraction_gaps.py::test_truncated_excerpt_note_is_not_a_follow_up_query --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 No live model is called. The payload has no relationships and one gap whose text is that note.
@@ -911,10 +916,10 @@ Requirement: a bare parenthetical number is not a citation. The answer does not 
 
 Snapshot: implementation `31c389b`. Uncommitted `exploration/backend/orchestrator.py`, `pyproject.toml`, and `exploration/tests/test_integrated_pipeline.py` were not imported.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_parenthetical.py::test_quarter_number_is_not_a_source_citation --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_parenthetical.py::test_quarter_number_is_not_a_source_citation --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 No live model is called. The only source is `https://example.com/price`. The model text is `Demand fell in quarter (1).` The call uses `strict_citations=False`.
@@ -935,10 +940,10 @@ Requirement: a passage routed to investigate is searched within the default budg
 
 Snapshot: implementation `31c389b`. Uncommitted `exploration/backend/orchestrator.py` was not imported.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_plan.py::test_investigate_follow_up_runs_inside_the_default_budget --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_plan.py::test_investigate_follow_up_runs_inside_the_default_budget --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 No live provider is called. The plan is the five angles in `focus/app.py` lines 77–85. `max_search_calls` is 3, the slider default. The first retrieve returns two passages. The second is routed to `investigate` with title `Battery resale`.
@@ -959,10 +964,10 @@ Requirement: a citation names the page that was written. A URL that only begins 
 
 Snapshot: implementation `31c389b`.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_url_citation.py::test_longer_url_is_not_cited_as_the_shorter_source --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_url_citation.py::test_longer_url_is_not_cited_as_the_shorter_source --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 No live model is called. The only source is `https://example.com/price`. The model text is `A different page https://example.com/price-war says demand rose.` The call uses `strict_citations=False`.
@@ -985,10 +990,10 @@ Requirement: measured usage counts a page that was read from the fetch cache. `c
 
 Snapshot: implementation `31c389b`. Retested; this failure still occurs.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cache_metrics.py::test_cached_fetch_increments_cache_hits --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_cache_metrics.py::test_cached_fetch_increments_cache_hits --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 No live provider is called. Two investigations share one cache directory. The page is `NVIDIA has invested $2 billion in CoreWeave.` The first run calls fetch once. The second run does not call fetch and still stores one document.
@@ -1006,7 +1011,7 @@ Suggested correction: when a stored page comes from the fetch cache, increment `
 The same gap is in the recorded run `demo/integrated_profile_evaluation.json` on `6d87f2c`. That file lists 8 candidate URLs. `urls_fetched` is 5 and `cache_hits` is 0. The local search history for `inv_99aa92ab6bb5459e` shows why the second search still ran. The first search returned 6 URLs and 5 were stored. The second search returned 6 URLs and 3 of those were stored (`sbsheriff.org`, `ojp.gov`, and `regulation.govt.nz`). The fetch budget counts only URLs that were not already cached, so three uncounted cache hits left room for three more network fetches. `cache_hits` stayed 0, which makes 5 fetches look like they produced 8 stored pages.
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_profile_value.py::test_recorded_profile_run_counts_every_stored_page --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_profile_value.py::test_recorded_profile_run_counts_every_stored_page --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 Expected: `5 + cache_hits == 8`. Actual: `(5, 0, 8)`.
@@ -1017,10 +1022,10 @@ Requirement: a supported edge matches the claim in the stored sentence. Cutting 
 
 Snapshot: implementation `31c389b`. Retested; this failure still occurs.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_possessive_coreweave_is_not_an_investment_in_coreweave --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_possessive_coreweave_is_not_an_investment_in_coreweave --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 No live provider is called. The page is `NVIDIA has invested $2 billion in CoreWeave's rival Lambda.`
@@ -1041,10 +1046,10 @@ Requirement: one provider failing does not drop passages the other provider retu
 
 Snapshot: implementation `31c389b`. Retested; this failure still occurs.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_providers.py::test_one_provider_failure_keeps_the_other_providers_pages --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_providers.py::test_one_provider_failure_keeps_the_other_providers_pages --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 No live provider is called. `search(..., "both")` is used. Telem returns `https://telem.example`. Tavily raises `RuntimeError: tavily unavailable`.
@@ -1065,10 +1070,10 @@ Requirement: an unknown citation marker is rejected. A displayed answer does not
 
 Snapshot: implementation `31c389b`. Retested; this failure still occurs.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_answer.py::test_unknown_marker_is_not_shown_with_a_valid_citation --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_answer.py::test_unknown_marker_is_not_shown_with_a_valid_citation --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 No live model is called. The only considered source is `https://example.com/price`. The model text is `An invented statistic [S99]. Affordability matters [S1].` The call uses `strict_citations=False`, which is what `focus/app.py` lines 87–89 pass.
@@ -1098,10 +1103,10 @@ Requirement: a follow-up query is not executed twice. The search budget is spent
 
 Snapshot: implementation `31c389b`. Retested; this failure still occurs.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_loop.py::test_identical_follow_up_is_issued_once --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_loop.py::test_identical_follow_up_is_issued_once --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 No live provider is called. The first retrieve returns three passages. Two of them are routed to `investigate` and both have the title `EV demand`. `max_search_calls` is 3.
@@ -1122,10 +1127,10 @@ Requirement: a failed URL is skipped. The answer path keeps the search snippet i
 
 Snapshot: implementation `31c389b`. Retested; this failure still occurs.
 
-Reproduction, from `/Users/bradleyharaguchi/SearchHax-QA`:
+Reproduction, from `~/SearchHax-QA`:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_fetch.py::test_failed_fetch_body_is_not_used_as_page_text --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_fetch.py::test_failed_fetch_body_is_not_used_as_page_text --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 No live provider is called. The mocked Telem fetch returns one row: url `https://news.example/missing`, status `failed`, error `HTTP 404`, content `404 Not Found. NVIDIA has invested $2 billion in CoreWeave.`
@@ -1151,7 +1156,7 @@ Snapshot: implementation `31c389b`. Retested; this failure still occurs. Explora
 Reproduction:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_fetch_exception_does_not_split_the_search_counter --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_fetch_exception_does_not_split_the_search_counter --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 Search returns one URL. Fetch raises `ConnectionError: fetch failed`. No live provider is called.
@@ -1175,7 +1180,7 @@ Snapshot: implementation `31c389b`. Retested; this failure still occurs. Explora
 Reproduction:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_search_exception_is_recorded_instead_of_escaping --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_search_exception_is_recorded_instead_of_escaping --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The search function raises `Unavailable` with `status_code` 503 and message `provider unavailable`. No live provider is called.
@@ -1199,7 +1204,7 @@ Snapshot: implementation `31c389b`. Retested; this failure still occurs. Explora
 Reproduction:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_empty_failed_fetch_is_recorded --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_empty_failed_fetch_is_recorded --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 Search returns `https://news.example/missing`. Fetch returns `status` `error`, `error` `HTTP 404`, and an empty body. No live provider is called.
@@ -1223,7 +1228,7 @@ Snapshot: implementation `31c389b`. Retested; this failure still occurs. Explora
 Reproduction:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_failed_fetch_body_is_not_stored_as_evidence qa/tests/test_provider_and_budget.py::test_failed_fetch_is_not_replayed_from_cache --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_failed_fetch_body_is_not_stored_as_evidence qa/tests/test_provider_and_budget.py::test_failed_fetch_is_not_replayed_from_cache --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 Search returns `https://news.example/missing`. Fetch returns `status` `error`, `error` `HTTP 404`, and a body that begins `404 Not Found` and also contains `NVIDIA has invested $2 billion in CoreWeave.` No live provider is called. A second investigation then uses the same cache with a fetch function that would return the real page.
@@ -1247,7 +1252,7 @@ Snapshot: implementation `2c8133a`.
 Reproduction:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_and_versions.py::test_string_false_stop_does_not_drop_the_approved_search --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_and_versions.py::test_string_false_stop_does_not_drop_the_approved_search --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The first page is `NVIDIA has invested $2 billion in CoreWeave.` The demand gap stays open. The controller then returns `stop` as the string `false`, a rationale, and an approved action whose query is `independent measurement of CoreWeave customer demand`. No live provider is called.
@@ -1271,7 +1276,7 @@ Snapshot: implementation `8e3e6e5`.
 Reproduction:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_web_path_keeps_story_c_wire_as_one_origin_and_one_amount --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_web_path_keeps_story_c_wire_as_one_origin_and_one_amount --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 One mocked search returns `https://lumenarc.example/press/series-d` (`FOR IMMEDIATE RELEASE`, `$400 million`, `LF-PR-2026-031`) and `https://voltstreet.example/lumenarc` (`$480 million`, same wire). No live provider is called.
@@ -1295,7 +1300,7 @@ Snapshot: implementation `8e3e6e5`.
 Reproduction:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_causal_demand_sentence_does_not_close_the_gap --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_causal_demand_sentence_does_not_close_the_gap --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The fetched page is: `NVIDIA has invested $2 billion in CoreWeave. That investment caused customer demand for AI factories to rise.` No live provider is called. The controller is down.
@@ -1319,7 +1324,7 @@ Snapshot: implementation `8e3e6e5`.
 Reproduction:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_negated_investment_sentence_is_not_supported --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_negated_investment_sentence_is_not_supported --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The fetched page is: `The rumor that NVIDIA has invested $2 billion in CoreWeave is unconfirmed and is not in the filing.` No live provider is called.
@@ -1343,7 +1348,7 @@ Snapshot: implementation `8e3e6e5`.
 Reproduction:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_web_path_does_not_accept_two_amounts_as_supported --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_web_path_does_not_accept_two_amounts_as_supported --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 One mocked search returns two pages. One says `NVIDIA has invested $2 billion in CoreWeave.` The other says `NVIDIA has invested $5 billion in CoreWeave.` Both quotations match the stored page text. No live provider is called.
@@ -1367,7 +1372,7 @@ Snapshot: implementation `8e3e6e5`.
 Reproduction:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_provider_outage_is_recorded_and_the_investigation_stops --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_provider_and_budget.py::test_provider_outage_is_recorded_and_the_investigation_stops --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The mocked search returns Brave status 503 `unavailable` and Tavily status 429 `rate limit`, both with empty results. No fetch runs. No live provider is called.
@@ -1391,7 +1396,7 @@ Snapshot: implementation `8e3e6e5`.
 Reproduction:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_and_versions.py::test_controller_stop_without_reason_code_still_stops --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_and_versions.py::test_controller_stop_without_reason_code_still_stops --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The first step retrieves one mocked page containing `NVIDIA has invested $2 billion in CoreWeave.` The second step posts to a controller that returns `{"stop": true, "rationale": "controller says stop without a reason code"}`. No live provider is called.
@@ -1415,7 +1420,7 @@ Snapshot: implementation `2c8133a`. Retested after importing that commit. On `8e
 Reproduction:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_and_versions.py::test_focus_approves_the_story_c_independence_search --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests/test_focus_and_versions.py::test_focus_approves_the_story_c_independence_search --tb=short -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 The Story C run builds one open question, importance 0.9 and missing evidence 1.0, and one unused action whose utility is 0.9. The query contains `independent primary confirmation of the Lumenarc Dynamics Series D amount` and `LF-PR-2026-031`. `evaluate_with_focus` is called with that request. No network call is made.
@@ -1436,7 +1441,7 @@ The fallback path is separate and still runs this follow-up. `run_story_c` with 
 
 The `8e3e6e5` offline suite aside from the test above had no blocking failures.
 
-Command: `/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest exploration/tests qa/tests -m "not integration" -q --tb=line -p no:cacheprovider --override-ini=testpaths=`
+Command: `~/SearchHax/exploration/.venv/bin/python -m pytest exploration/tests qa/tests -m "not integration" -q --tb=line -p no:cacheprovider --override-ini=testpaths=`
 
 Result: 53 passed, 2 live tests deselected, exit status 0. `python -m unittest test_focus_attention.py` from `focus/` : 5 passed. No Telem, Tavily, or LLM call was made.
 
@@ -1448,7 +1453,7 @@ Current release findings below were for commit `c81ea8e`. The entity-save crash 
 
 Snapshot: `edf9e32` (`feat/exploration`, "Record the exploration investigation milestone").
 
-QA command: `/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests -q --tb=line -p no:cacheprovider --override-ini=testpaths=qa/tests`
+QA command: `~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests -q --tb=line -p no:cacheprovider --override-ini=testpaths=qa/tests`
 
 Result: 4 failed, 13 passed, exit status 1. No live Telem or Tavily call was made.
 

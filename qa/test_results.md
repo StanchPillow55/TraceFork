@@ -1,8 +1,13 @@
 # Test results
 
+> **Historical record.** These checks ran on November 2026 snapshots, before the fixes on `main`.
+> On 2026-12-24 the QA tests were rerun with `main` (`ca8fd8a`) merged in: 93 pass, 2 skip, 0 fail.
+> The two skipped tests wait on product decisions (Q13 and Q17 in [tests/README.md](tests/README.md)).
+> Words like "BLOCKER", "Actual" and "Remaining blockers" below describe the old snapshots, not current code.
+
 Latest check: implementation commit `e8a1f68` (`Make the follow-up control prominent and harden LLM JSON parsing`).
 
-Command, from `/Users/bradleyharaguchi/SearchHax-QA`, using `/Users/bradleyharaguchi/SearchHax/exploration/.venv`:
+Command, from `~/SearchHax-QA`, using `~/SearchHax/exploration/.venv`:
 
 ```text
 python -m pytest exploration/tests qa/tests -m "not integration" -q --tb=short -p no:cacheprovider --override-ini=testpaths=
@@ -90,12 +95,12 @@ Previous snapshot `edf9e32` remains below.
 
 Implementation commit: `edf9e323d3ce7810b81c4f88d99bba48700e07dc` (`edf9e32` on `feat/exploration`).
 
-QA worktree: `/Users/bradleyharaguchi/SearchHax-QA` branch `qa/exploration-verification` at that same commit, plus these QA files.
+QA worktree: `~/SearchHax-QA` branch `qa/exploration-verification` at that same commit, plus these QA files.
 
 Command:
 
 ```text
-/Users/bradleyharaguchi/SearchHax/exploration/.venv/bin/python -m pytest qa/tests -q --tb=line -p no:cacheprovider --override-ini=testpaths=qa/tests
+~/SearchHax/exploration/.venv/bin/python -m pytest qa/tests -q --tb=line -p no:cacheprovider --override-ini=testpaths=qa/tests
 ```
 
 Exit status: 1.

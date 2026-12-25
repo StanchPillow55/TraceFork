@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from telem.models import FetchResponse, FetchResult
+import pytest
+
+# telem-sdk is installed only in exploration/.venv; skip where it is unavailable.
+telem_models = pytest.importorskip("telem.models", reason="telem-sdk (telem) is not installed in this interpreter")
+FetchResponse, FetchResult = telem_models.FetchResponse, telem_models.FetchResult
 
 from exploration.backend.orchestrator import STORY_A_QUESTION, Orchestrator
 from exploration.backend.retrieval import RetrievalClient

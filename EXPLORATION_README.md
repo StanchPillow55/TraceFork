@@ -1,5 +1,7 @@
 # FrontierGraph — SearchHack Product & Technical Specification
 
+> The original hackathon plan, kept for its reasoning. Its checklists were never updated and do not show what is built. See [README.md](README.md) for the current system.
+
 **November 14, 2026 · Product Decomposition · Hackathon MVP**
 
 **Product thesis:** What if AI search didn't just retrieve information, but investigated relationships, challenged its own findings, and remembered what it learned?

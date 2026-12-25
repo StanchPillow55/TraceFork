@@ -1,5 +1,10 @@
 # Release candidate
 
+> **Historical record.** These checks ran on November 2026 snapshots, before the fixes on `main`.
+> On 2026-12-24 the QA tests were rerun with `main` (`ca8fd8a`) merged in: 93 pass, 2 skip, 0 fail.
+> The two skipped tests wait on product decisions (Q13 and Q17 in [tests/README.md](tests/README.md)).
+> Words like "BLOCKER", "Actual" and "Remaining blockers" below describe the old snapshots, not current code.
+
 Latest import: `8e3e6e5` on `feat/exploration` / `main`. QA merge: `6dab401`.
 
 Offline result on that commit: 53 passed, 2 live tests deselected, exit status 0. Focus ranker unit tests: 5 passed. No blocking failures. The notes below still describe the `ec31c60` pass and remain true for the checks they name.
@@ -8,7 +13,7 @@ Tested implementation commit for the previous pass: `ec31c60` on `feat/explorati
 
 QA import: `4a5d009` on `qa/exploration-verification`.
 
-Command, using `/Users/bradleyharaguchi/SearchHax/exploration/.venv`:
+Command, using `~/SearchHax/exploration/.venv`:
 
 ```text
 python -m pytest exploration/tests qa/tests -m "not integration" -q --tb=line -p no:cacheprovider --override-ini=testpaths=

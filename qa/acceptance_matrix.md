@@ -1,5 +1,10 @@
 # Acceptance matrix
 
+> **Historical record.** These checks ran on November 2026 snapshots, before the fixes on `main`.
+> On 2026-12-24 the QA tests were rerun with `main` (`ca8fd8a`) merged in: 93 pass, 2 skip, 0 fail.
+> The two skipped tests wait on product decisions (Q13 and Q17 in [tests/README.md](tests/README.md)).
+> Words like "BLOCKER", "Actual" and "Remaining blockers" below describe the old snapshots, not current code.
+
 Latest implementation commit tested: `8e3e6e5`. QA branch `qa/exploration-verification`.
 
 Statuses below are from `qa/tests/` run against that commit. Developer tests were not treated as proof. Live Telem was not called.
