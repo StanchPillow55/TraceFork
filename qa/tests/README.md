@@ -8,7 +8,12 @@ failing test is an open, recorded defect, not a broken test. They are intentiona
 python -m pytest qa/tests -q -p no:cacheprovider
 ```
 
-## Current status (2026-11-20)
+## Current status (2026-12-24)
+
+With `main` at `ca8fd8a` and `telem-sdk` installed: 93 pass, 0 fail, 2 skip (Q13 and Q17, both waiting
+on a product decision). The earlier findings are in [../failure_report.md](../failure_report.md).
+
+## Status on 2026-11-20
 
 Commands were run with the pinned CI dependencies (pydantic 2.14.3, telem-sdk installed), no provider
 keys and an empty `HOME`:
@@ -53,7 +58,7 @@ Fix and ownership: all fixed rows are in `frontend/qa-and-m7-followup` (stacked 
 | Q22 | `test_idle_controller::test_no_action_and_no_stop_does_not_stay_running` | M3 | P1 | fixed |
 | Q23 | `test_llm_preamble::test_preamble_example_is_not_stored_as_supported` | M5 | P0 fabricated evidence | fixed |
 | Q24 | `test_preamble_search::test_long_question_keeps_the_sentence_after_the_preamble` | M3 | P1 | fixed |
-| Q25 | `test_profile_value::test_recorded_profile_run_counts_every_stored_page` | M8/M10 | P1 | **open: needs a live re-recording** |
+| Q25 | `test_profile_value::test_recorded_profile_run_counts_every_stored_page` | M8/M10 | P1 | fixed (demo re-recorded in `c43df7c`) |
 | Q26 | `test_provider_and_budget::test_provider_outage_is_recorded_and_the_investigation_stops` | M3 | P1 | fixed |
 | Q27 | `test_provider_and_budget::test_web_path_does_not_accept_two_amounts_as_supported` | M5 | P0 fabricated evidence | fixed |
 | Q28 | `test_provider_and_budget::test_negated_investment_sentence_is_not_supported` | M5 | P0 fabricated evidence | fixed |
@@ -71,11 +76,6 @@ Fix and ownership: all fixed rows are in `frontend/qa-and-m7-followup` (stacked 
 
 ### Open items in detail
 
-- **Q25 — recorded live demo undercounts pages.** In `demo/integrated_profile_evaluation.json`
-  (story_a), `urls_fetched + cache_hits = 5 + 0`, but 8 candidates are stored. *Expected:* every
-  stored candidate is a counted fetch or cache hit. *Hypothesis:* the file was recorded before the
-  fetch and cache counter fixes (Q33–Q35). *Fix:* re-record the live demo. That requires an
-  authorized, billable run, and the file must not be edited by hand.
 - **Q13 — empty search query.** The blank query itself is fixed: the planner never yields `''`,
   and the orchestrator refuses to send a blank query. The test also requires *no* search for a
   question whose text after a leading `.` is searchable; the planner now searches that sentence.
